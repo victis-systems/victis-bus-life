@@ -1,8 +1,8 @@
 name: Tests
 
+# Private repo (GitHub Actions minutes are out until 2027-01-01): pull requests to main or by hand only.
 on:
   pull_request:
-  push:
     branches: [main]
   workflow_dispatch:
 
