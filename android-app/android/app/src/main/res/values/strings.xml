@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Bus Life</string>
+    <string name="title_activity_main">Bus Life</string>
+    <string name="package_name">systems.victis.buslife</string>
+    <string name="custom_url_scheme">systems.victis.buslife</string>
+</resources>

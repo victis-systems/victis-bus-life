@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Matches the web app's background (#0d1117) so there is no white flash at launch. -->
+    <color name="victis_background">#0D1117</color>
+    <color name="colorPrimary">#0D1117</color>
+    <color name="colorPrimaryDark">#0D1117</color>
+    <color name="colorAccent">#FFC43D</color>
+</resources>

@@ -1,0 +1,108 @@
+# Builds an unsigned debug APK and an unsigned release bundle of the Android
+# app, checks that the app asks only for the permissions in
+# android-app/allowed-permissions.txt (internet, used only when the person taps a download, and optional location),
+# then opens the APK on an emulator, silent, to check the page loads, a
+# timetable file opens and Back behaves. Nothing here signs, uploads anywhere,
+# or uses any secret.
+name: Android debug build
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+
+      - name: Install
+        working-directory: android-app
+        run: npm install --no-audit --no-fund
+
+      - name: Copy the web app in
+        working-directory: android-app
+        run: npm run sync
+
+      - name: Build debug APK
+        working-directory: android-app/android
+        run: ./gradlew --no-daemon assembleDebug
+
+      # Unsigned: this only proves the release bundle for Play compiles.
+      - name: Build release bundle (unsigned)
+        working-directory: android-app/android
+        run: ./gradlew --no-daemon bundleRelease
+
+      - name: Check permissions
+        run: |
+          APK=android-app/android/app/build/outputs/apk/debug/app-debug.apk
+          AAPT2=$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)aapt2
+          "$AAPT2" dump permissions "$APK" | tee permissions.txt
+          # AndroidX adds one app-internal, signature-only permission for its own
+          # broadcast receivers; it gives the app no access to anything. Any
+          # other permission must be listed in android-app/allowed-permissions.txt.
+          ALLOWED=android-app/allowed-permissions.txt
+          [ -f "$ALLOWED" ] || : > "$ALLOWED.none"
+          extra=$(grep "uses-permission" permissions.txt | grep -v "DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION" \
+            | grep -v -F -f "$( [ -f "$ALLOWED" ] && echo "$ALLOWED" || echo "$ALLOWED.none" )" || true)
+          if [ -n "$extra" ]; then
+            echo "$extra"
+            echo "::error::The APK asks for a permission that isn't in android-app/allowed-permissions.txt."
+            exit 1
+          fi
+          "$AAPT2" dump badging "$APK" | grep -E "^(package|sdkVersion|targetSdkVersion|application-label):"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: app-debug-apk
+          path: android-app/android/app/build/outputs/apk/debug/app-debug.apk
+          retention-days: 14
+
+  smoke-test:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: app-debug-apk
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Open the app on an emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          arch: x86_64
+          target: default
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
+          script: bash .github/scripts/smoke-test.sh app-debug.apk
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: smoke-test
+          path: smoke/
+          retention-days: 14

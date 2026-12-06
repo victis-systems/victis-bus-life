@@ -1,0 +1,18 @@
+Bus Life
+Copyright 2026 Victis Systems
+
+Licensed under the Apache License, Version 2.0 (see LICENSE).
+
+This app includes:
+
+- fflate 0.8.3 (vendor/fflate.js), Copyright (c) 2023 Arjun Barrett,
+  MIT License (see vendor/fflate-LICENSE.txt). Used to open timetable .zip files.
+
+- catalog.json, made by scripts/make-catalog.mjs from the Mobility Database
+  catalogs by MobilityData (https://github.com/MobilityData/mobility-database-catalogs),
+  Apache License 2.0. It lists transit agencies and where each publishes its
+  timetable. Only agency download addresses are kept.
+
+Timetables that people load into the app belong to each transit agency and
+are downloaded straight from the agency's own website, under that agency's
+terms.

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Themed (monochrome) icon: the bus as one shape, windscreen and lights cut out. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:fillType="evenOdd"
+        android:pathData="M38,26 L70,26 A6,6 0 0 1 76,32 L76,74 A6,6 0 0 1 70,80 L38,80 A6,6 0 0 1 32,74 L32,32 A6,6 0 0 1 38,26 Z M40,36 L68,36 A3,3 0 0 1 71,39 L71,51 A3,3 0 0 1 68,54 L40,54 A3,3 0 0 1 37,51 L37,39 A3,3 0 0 1 40,36 Z M38.5,66 A3.5,3.5 0 1 0 45.5,66 A3.5,3.5 0 1 0 38.5,66 Z M62.5,66 A3.5,3.5 0 1 0 69.5,66 A3.5,3.5 0 1 0 62.5,66 Z M37,80 L45,80 L45,85 L37,85 Z M63,80 L71,80 L71,85 L63,85 Z" />
+</vector>

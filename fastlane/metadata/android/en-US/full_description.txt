@@ -1,0 +1,30 @@
+See when the next bus comes, even with no data, no signal and no account.
+
+Bus Life is a free app for people who ride the bus. Load your city's timetable once, and from then on Bus Life shows the next buses at your stop and the full day's times, all on your phone.
+
+NO TRACKING
+
+There's no account, no ads and no analytics. Your saved stops stay on your phone. Victis can't see them, and no one else can either.
+
+WORKS WITHOUT INTERNET
+
+Bus Life never goes online by itself. It connects only when you tap Download on your city's timetable, straight from your transit agency's website (or let your browser download it instead). After that, everything works offline.
+
+WHAT YOU DO IN IT
+
+• Find your transit agency in a built-in list of about 1,600 agencies around the world, or open a timetable file (GTFS .zip) you already have. The list comes from MobilityData's free Mobility Database, is refreshed every Sunday and comes with each update. You can also tap "Update the list now" to get the newest copy on your phone.
+• Search for a stop by its name or the number on the sign.
+• See the next buses at a stop, grouped by route and direction, with how many minutes until each one. It updates by itself.
+• See the whole day's times at a stop, for today, tomorrow or any date, and show just one route.
+• Tap a bus to see every stop it makes and when.
+• Save your stops to My stops so the next buses show the moment you open the app.
+• Optional "Stops near me": uses your location once, on the phone, to list the closest stops.
+• Get a reminder when a timetable is about to run out, so you know to get the new one.
+• Large text, light and dark looks, and 12 or 24 hour clocks.
+• Short help videos on riding the bus (they open in your browser).
+
+Times come from the agency's published timetable. They are scheduled times, not live tracking.
+
+WHAT MAKES IT DIFFERENT
+
+Based on a search of F-Droid's public library on 12/6/2026, the other offline timetable apps either add maps and trip planning (a much bigger app) or haven't been updated in years. Bus Life does one thing: your stop's next buses and timetable, fast and small, on Android 7 and newer. It only goes online when you tap to download, and asks for optional location for "Stops near me". It collects no data, has no account and no tracking, uses no Google services, and runs no background service, so it doesn't drain your battery when it's closed.

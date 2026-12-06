@@ -1,0 +1,17 @@
+{
+  "name": "bus-life-android",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Android wrapper for Bus Life. Copies the web app in at build time.",
+  "scripts": {
+    "copy-web": "node scripts/copy-web.mjs",
+    "sync": "node scripts/copy-web.mjs && npx cap sync android"
+  },
+  "dependencies": {
+    "@capacitor/android": "8.6.2",
+    "@capacitor/core": "8.6.2"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "8.6.2"
+  }
+}

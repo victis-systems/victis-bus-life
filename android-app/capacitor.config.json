@@ -1,0 +1,19 @@
+{
+  "appId": "systems.victis.buslife",
+  "appName": "Bus Life",
+  "webDir": "www",
+  "backgroundColor": "#0d1117",
+  "server": {
+    "androidScheme": "https",
+    "hostname": "localhost"
+  },
+  "android": {
+    "path": "android",
+    "allowMixedContent": false
+  },
+  "plugins": {
+    "SystemBars": {
+      "style": "DARK"
+    }
+  }
+}
