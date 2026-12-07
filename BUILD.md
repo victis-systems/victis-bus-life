@@ -9,7 +9,7 @@ glue script (`android-app/web-extra/victis-android.js`) for the Back button.
 | App ID (package name) | `systems.victis.buslife` (permanent once published) |
 | Target and compile SDK | Android 16 (API 36) |
 | Minimum Android version | 7.0 (API 24) |
-| Permissions | Internet, used only when the person taps Download or "Update the list now" (no background use); location for the optional "Stops near me". Plain http is not allowed. |
+| Permissions | Internet, used only when the person taps Download, "Update the list now" or Send on Report a bug (no background use; a report written offline goes when the phone is back online); location for the optional "Stops near me". Plain http is not allowed. |
 
 ## What you need
 
@@ -69,7 +69,7 @@ rules for both are in `js/catalog.js`.
 
 F-Droid reads the listing from `fastlane/metadata/android/en-US/`. Each release needs a `changelogs/<versionCode>.txt`
 and a git tag such as `v1.0.0`. The app only downloads open timetable files from transit agencies and the agency list
-from GitHub, when the person taps, and talks to no Victis server, so it needs no NonFreeNet anti-feature. Nothing in `fastlane/` ships in the app.
+from GitHub, when the person taps. The one Victis server it talks to is the bug intake (`bugs.victis.systems`, private code), only for a report the person sends, so the listing has a NON-FREE NETWORK SERVICES section and the F-Droid metadata needs `AntiFeatures: NonFreeNet`. Nothing in `fastlane/` ships in the app.
 
 ## Don't change these later
 

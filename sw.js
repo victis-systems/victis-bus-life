@@ -1,9 +1,9 @@
 // Keeps Bus Life's own files on the device so the web version opens with no
 // connection. Timetables live in IndexedDB, not here. Only this site's files
 // are cached; downloads from transit agencies are never cached or touched.
-const CACHE = "victis-bus-life-20261206_2";
+const CACHE = "victis-bus-life-20261207_1";
 const SHELL = ["./", "index.html", "manifest.json", "icon-192.png", "icon-512.png", "icon-maskable-512.png",
-  "js/app.js", "js/catalog.js", "js/schedule.js", "js/store.js", "js/gtfs.js", "js/csv.js", "js/zip.js", "js/import-worker.js",
+  "js/app.js", "js/victis-report-bug.js", "js/catalog.js", "js/schedule.js", "js/store.js", "js/gtfs.js", "js/csv.js", "js/zip.js", "js/import-worker.js",
   "vendor/fflate.js", "catalog.json"];
 const PATHS = SHELL.filter((f) => f !== "./" && f !== "index.html");
 

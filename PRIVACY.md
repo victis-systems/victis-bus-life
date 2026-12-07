@@ -1,9 +1,9 @@
 # Bus Life Privacy Policy
 
-Last updated: December 6, 2026
+Last updated: December 7, 2026
 
 Bus Life is a free app from Victis. The short version: nothing about you leaves your device, and the app only goes online
-when you tap to download something.
+when you tap to download something or to send a bug report.
 
 ## What the app keeps
 
@@ -18,6 +18,11 @@ Removing a timetable in More, or uninstalling the app, deletes it.
 Bus Life works offline and never goes online by itself: no background syncing, no checking in. It connects only when
 you tap one of these:
 
+- **Send** on Report a bug in More: Report a bug sends your words, the app version and the Android version to the
+  Victis bug intake (`bugs.victis.systems`), only when you tap Send. A report written with no connection waits on
+  the phone and goes when it's back online. The screen shows exactly what is sent first. No name, email, location,
+  stops or anything else goes with it. The intake removes email addresses, links and long numbers from the words,
+  doesn't keep who sent it, and passes the report on to the people who fix the app.
 - **Download** on a timetable: Bus Life gets the file straight from that transit agency's website. You can also choose
   "Use my browser instead", and your browser downloads it.
 - **Update the list now** in More: Bus Life downloads the newest list of transit agencies from MobilityData's
@@ -25,7 +30,8 @@ you tap one of these:
   The same list is refreshed every Sunday and comes with Bus Life's updates, so you never have to tap this.
 
 Those websites see an ordinary download, as with any website you visit. Nothing about you is added to the request,
-and no Victis server is involved.
+and no Victis server is involved. The only Victis server Bus Life ever talks to is the bug intake, and only for a
+report you sent.
 
 ## Location
 

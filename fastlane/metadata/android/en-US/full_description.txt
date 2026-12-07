@@ -8,7 +8,7 @@ There's no account, no ads and no analytics. Your saved stops stay on your phone
 
 WORKS WITHOUT INTERNET
 
-Bus Life never goes online by itself. It connects only when you tap Download on your city's timetable, straight from your transit agency's website (or let your browser download it instead). After that, everything works offline.
+Bus Life never goes online by itself. It connects only when you tap Download on your city's timetable, straight from your transit agency's website (or let your browser download it instead), and when you tap Send on a bug report. After that, everything works offline.
 
 WHAT YOU DO IN IT
 
@@ -25,6 +25,13 @@ WHAT YOU DO IN IT
 
 Times come from the agency's published timetable. They are scheduled times, not live tracking.
 
+NON-FREE NETWORK SERVICES
+
+One optional thing talks to a Victis server: Report a bug on the More tab. Everything else works without it.
+• What goes to the server: Report a bug sends your words, the app version and the Android version to the Victis bug intake (bugs.victis.systems), only when you tap Send. A report written with no connection waits on the phone and goes when it's back online. The app shows you exactly what is sent first. No name, email, location or saved stops go with it.
+• Where it goes: the Victis bug intake, which is not open source. It removes email addresses, links and long numbers, doesn't keep who sent it, and passes the report on to the people who fix Bus Life.
+• What comes back: only "sent", so the app knows it can stop keeping the report.
+
 WHAT MAKES IT DIFFERENT
 
-Based on a search of F-Droid's public library on 12/6/2026, the other offline timetable apps either add maps and trip planning (a much bigger app) or haven't been updated in years. Bus Life does one thing: your stop's next buses and timetable, fast and small, on Android 7 and newer. It only goes online when you tap to download, and asks for optional location for "Stops near me". It collects no data, has no account and no tracking, uses no Google services, and runs no background service, so it doesn't drain your battery when it's closed.
+Based on a search of F-Droid's public library on 12/6/2026, the other offline timetable apps either add maps and trip planning (a much bigger app) or haven't been updated in years. Bus Life does one thing: your stop's next buses and timetable, fast and small, on Android 7 and newer. It only goes online when you tap to download or send a bug report, and asks for optional location for "Stops near me". It collects no data, has no account and no tracking, uses no Google services, and runs no background service, so it doesn't drain your battery when it's closed.

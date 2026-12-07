@@ -116,6 +116,8 @@ window.addEventListener('popstate', () => {
 
 // Android back button (see android-app/web-extra/victis-android.js).
 window.__busLifeBack = () => {
+  // The Report a bug screen sits on top of everything: Back closes it first (it closes on Escape).
+  if (document.querySelector('.vrb-back')) { document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true })); return true; }
   if (document.querySelector('.sheet-back')) { closeSheet(); return true; }
   if (state.stack.length > 1) { history.back(); return true; }
   if (state.tab !== 'home') { setTab('home'); return true; }
@@ -216,6 +218,7 @@ function viewWelcome() {
     <div class="card small muted">
       <p>No account, no ads, no tracking. Your stops stay on this device.</p>
       <p>Times come from each transit agency's published timetable. They are scheduled times, not live bus tracking.</p>
+      <button type="button" class="btn" data-act="reportbug">Report a bug</button>
     </div>
   </main>`;
 }
@@ -530,10 +533,15 @@ function viewMore() {
         <li><a class="tap" href="https://www.youtube.com/results?search_query=how+to+pay+bus+fare+and+transfer" target="_blank" rel="noopener noreferrer"><span class="grow"><span class="title">Paying the fare and transfers</span></span><span class="chev" aria-hidden="true">↗</span></a></li>
       </ul>
     </div>
+    <div class="card">
+      <h2>Report a bug</h2>
+      <p class="small">Something not working? Tell us what happened. You see exactly what gets sent before you send it.</p>
+      <button type="button" class="btn" data-act="reportbug">Report a bug</button>
+    </div>
     <div class="card small">
       <h2>Privacy</h2>
       <p>Bus Life has no account, no ads and no trackers. Your stops and settings stay on this device.</p>
-      <p>Bus Life works offline and never goes online by itself. It only goes online when you tap to download a timetable, straight from the transit agency's own website, or to update the agency list from MobilityData's page on github.com. "Stops near me" uses your location on this device only; it is never sent anywhere.</p>
+      <p>Bus Life works offline and never goes online by itself. It only goes online when you tap to download a timetable, straight from the transit agency's own website, when you tap Send on a bug report, or to update the agency list from MobilityData's page on github.com. Report a bug sends your words, the app version and the Android version to the Victis bug intake (bugs.victis.systems), only when you tap Send. A report written with no connection waits on the phone and goes when it's back online. "Stops near me" uses your location on this device only; it is never sent anywhere.</p>
     </div>
     <div class="card small">
       <h2>About</h2>
@@ -1073,6 +1081,7 @@ $app.addEventListener('click', (e) => {
     case 'feedinfo': feedInfoSheet(b.dataset.feed); break;
     case 'update': updateFeed(b.dataset.feed); break;
     case 'updatelist': updateListSheet(); break;
+    case 'reportbug': if (window.VictisReportBug) window.VictisReportBug.open(); break;
     default: break;
   }
 });
@@ -1120,6 +1129,8 @@ async function start() {
   }
   try { history.replaceState({ depth: 1 }, ''); } catch { /* ignore */ }
   render();
+  // Report a bug (More): sends only on Send; one written offline waits on the phone and goes when it's back online.
+  if (window.VictisReportBug) window.VictisReportBug.init({ app: 'victis-bus-life', name: 'Bus Life', version: VERSION });
   if ('serviceWorker' in navigator && location.protocol === 'https:' && !window.Capacitor && location.hostname !== 'localhost') {
     navigator.serviceWorker.register('sw.js').catch(() => {});
   }

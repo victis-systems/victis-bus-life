@@ -24,7 +24,9 @@ at any stop with no signal. It runs on Android (Capacitor) and in a computer's b
   background. The app goes online only when the person taps Download on a timetable (agency's own site, via the
   VictisDownload plugin on Android or fetch() in a browser; "Use my browser instead" and a fallback browser-download
   sheet are always there) or "Update the list now" in More (builds the agency list on the phone from MobilityData's
-  GitHub zip, rules in `js/catalog.js`). Plain http is not allowed in the Android app.
+  GitHub zip, rules in `js/catalog.js`). The second thing it connects for is Report a bug in More (also on the first screen while no timetable is loaded)
+  (`js/victis-report-bug.js`, an unchanged copy of `_kits/report-bug/web/`): Report a bug sends the person's words, the app version and the Android version to the Victis bug intake (`bugs.victis.systems`), only when they tap Send. A report written with no connection waits on the phone and goes when it's back online. Plain http is not allowed in the
+  Android app.
 - **The agency list is refreshed every Sunday.** Run `npm run update-catalog` before the Sunday push; it rebuilds
   `catalog.json` from MobilityData and refuses a list with fewer than 500 agencies. The app tells people this and
   links to github.com/MobilityData/mobility-database-catalogs.
@@ -41,5 +43,7 @@ at any stop with no signal. It runs on Android (Capacitor) and in a computer's b
 ## Tests
 
 `npm install`, then `npm test`: core tests (fixture feed with every tricky case), crash tests (damaged and cut-off
-zips must give a plain message, never an exception), screen tests in jsdom with fake-indexeddb. Set
+zips must give a plain message, never an exception), screen tests in jsdom with fake-indexeddb, and the Report a bug browser test (headless Edge with Playwright from
+`LegacyLife/node_modules`; skipped where those aren't there). Tests fake the bug intake; never send a test report to the
+real one. Set
 `BUS_LIFE_FEEDS=/folder/of/zips` to also load real timetables.
