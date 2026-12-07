@@ -154,6 +154,8 @@ function closeSheet() {
 }
 
 // ---------- rendering ----------
+// The first screen (the welcome, then Stops) ends with this plain link. The phone's browser opens it; nothing is fetched.
+const CREATED_BY = '<p class="made-by"><a href="https://victis.systems" target="_blank" rel="noopener noreferrer">Created by Victis Systems</a></p>';
 function render() {
   clearInterval(state.timer);
   applyLook();
@@ -164,7 +166,7 @@ function render() {
   let html = '';
   try {
     switch (scr.view) {
-      case 'home': html = hasFeeds ? viewHome() : viewWelcome(); break;
+      case 'home': html = (hasFeeds ? viewHome() : viewWelcome()) + CREATED_BY; break;
       case 'routes': html = viewRoutes(); break;
       case 'more': html = viewMore(); break;
       case 'stop': html = viewStop(scr); break;

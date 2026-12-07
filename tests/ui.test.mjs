@@ -246,3 +246,46 @@ test('opens again offline with the saved timetable and stops', { skip: !JSDOM &&
   if (sure) click(sure);
   await until(() => !app.state.feeds.has('test'), 'timetable removed');
 });
+
+// "Created by Victis Systems": a plain link at the bottom of the first screen (the welcome, then Stops). The phone's
+// browser opens it; the app doesn't move and nothing goes online.
+test('the first screen ends with a plain Created by Victis Systems link, and only the first screen', { skip: !JSDOM && 'npm install first' }, async () => {
+  setup();
+  const asked = [];
+  const offline = globalThis.fetch;
+  globalThis.fetch = async (u) => { asked.push(String(u)); return offline(u); };
+  await import('../js/app.js?madeby');
+  const app = window.__busLife;
+  await until(() => !/Opening Bus Life/.test(text()), 'first screen');
+  const link = () => $('#app .made-by a');
+  const check = () => {
+    const a = link();
+    assert.ok(a, 'the link is there');
+    assert.equal(a.textContent, 'Created by Victis Systems');
+    assert.equal(a.getAttribute('href'), 'https://victis.systems');
+    assert.equal(a.getAttribute('target'), '_blank');
+    assert.deepEqual(a.getAttribute('rel').split(/\s+/).sort(), ['noopener', 'noreferrer']);
+    assert.equal($('#app').lastElementChild, a.parentElement, 'it is the last thing on the screen');
+  };
+  assert.equal(app.state.feeds.size, 0, 'starts on the welcome (the test above removed its timetable)');
+  check(); // the welcome
+  const bytes = makeZip();
+  await app.runImport({ file: { arrayBuffer: async () => bytes.buffer.slice(0) }, id: 'madeby', name: 'Testville' });
+  await until(() => app.state.feeds.has('madeby'), 'timetable loaded');
+  app.setTab('home');
+  await until(() => $('#q'), 'stop search');
+  check(); // Stops
+  const before = text();
+  const ev = new window.MouseEvent('click', { bubbles: true, cancelable: true });
+  link().dispatchEvent(ev);
+  await tick();
+  assert.equal(ev.defaultPrevented, false, 'the tap is left to the browser');
+  assert.equal(text(), before);
+  assert.equal(location.href, 'http://localhost/');
+  assert.deepEqual(asked.filter((u) => !u.endsWith('catalog.json')), []);
+  for (const t of ['routes', 'more']) { app.setTab(t); await tick(); assert.equal(link(), null, t); }
+  app.go({ view: 'get' });
+  await tick();
+  assert.equal(link(), null, 'not on Get a timetable');
+  globalThis.fetch = offline;
+});
