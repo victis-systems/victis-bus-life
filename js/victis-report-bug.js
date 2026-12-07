@@ -68,7 +68,7 @@
   // ---- The screen ----
   var CSS = '.vrb-back{position:fixed;inset:0;z-index:2147483000;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center}' +
     '@media (min-width:600px){.vrb-back{align-items:center}}' +
-    '.vrb{box-sizing:border-box;width:100%;max-width:560px;max-height:100%;overflow:auto;background:var(--vrb-bg,#16161f);color:var(--vrb-fg,#ececf2);border-radius:18px 18px 0 0;padding:20px 16px calc(20px + env(safe-area-inset-bottom));font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}' +
+    '.vrb{box-sizing:border-box;width:100%;max-width:560px;max-height:100%;overflow:auto;background:var(--vrb-bg,#16161f);color:var(--vrb-fg,#ececf2);border-radius:18px 18px 0 0;padding:20px 16px calc(20px + env(safe-area-inset-bottom));font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}' +
     '@media (min-width:600px){.vrb{border-radius:18px}}' +
     '@media (prefers-color-scheme:light){.vrb{--vrb-bg:#fff;--vrb-fg:#16161f;--vrb-muted:#55556a;--vrb-line:rgba(0,0,0,.14);--vrb-box:#f3f3f7}}' +
     '.vrb h2{margin:0 0 6px;font-size:21px}.vrb p{margin:0 0 12px}.vrb .vrb-m{color:var(--vrb-muted,#a3a3b8);font-size:14px}' +
