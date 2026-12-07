@@ -40,8 +40,10 @@
   }
 
   // Sends whatever is waiting, oldest first; stops at the first one that has to wait.
+  var inflight = null;
   function flush() {
-    if (sending || !cfg) return Promise.resolve(0);
+    if (sending && inflight) return inflight.then(flush); // a send already running: wait for it, then send what's left
+    if (!cfg) return Promise.resolve(0);
     if (root.navigator && navigator.onLine === false) return Promise.resolve(0);
     var pending = load();
     if (!pending.length) return Promise.resolve(0);
@@ -57,7 +59,8 @@
         return next();
       });
     }
-    return next().then(function () { sending = false; return sent; }, function () { sending = false; return sent; });
+    inflight = next().then(function () { sending = false; inflight = null; return sent; }, function () { sending = false; inflight = null; return sent; });
+    return inflight;
   }
 
   function pendingCount() { return load().length; }
@@ -112,7 +115,7 @@
       send.disabled = ta.value.trim().replace(/\s/g, '').length < MIN_TEXT;
     }
     function close() { document.removeEventListener('keydown', onKey, true); back.remove(); if (last && last.focus) last.focus(); }
-    function onKey(e) { if (e.key === 'Escape') { e.preventDefault(); close(); } }
+    function onKey(e) { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); } } // the app's own Escape/Back handler doesn't also fire
     document.addEventListener('keydown', onKey, true);
     back.addEventListener('click', function (e) { if (e.target === back) close(); });
     ta.addEventListener('input', paint);
