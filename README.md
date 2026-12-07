@@ -10,3 +10,5 @@ the full day's times, all offline. Free, no account, no tracking, no Google. A V
 - Privacy: [PRIVACY.md](PRIVACY.md).
 
 Licensed under the Apache License 2.0. See [LICENSE](LICENSE) and [NOTICE](NOTICE).
+
+Note: website only.
