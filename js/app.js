@@ -635,7 +635,7 @@ function viewMore() {
     </div>
     <div class="card small">
       <h2>About</h2>
-      <p>Bus Life ${VERSION} from Victis. Free, open source (Apache-2.0).</p>
+      <p>Bus Life ${VERSION} from Victis. Open source (Apache-2.0).</p>
       <p>Times are each agency's scheduled times, not live tracking. Detours, holidays and late buses can change them, so check with your transit agency when it matters.</p>
       <p class="muted">Uses fflate (MIT) to open timetable files. The list of transit agencies comes from MobilityData's Mobility Database catalog (Apache-2.0). Timetables belong to each transit agency.</p>
     </div>

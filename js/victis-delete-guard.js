@@ -1,7 +1,7 @@
 /*! Victis "Delete protection" for web and Capacitor apps. Apache-2.0. No libraries, no network, nothing loaded from anywhere.
  *
  * Derek, 2026-12-08, on whether a child with a parent's phone could delete their data: "Add it to all apps".
- * Two parts, both on this phone only:
+ * Two parts, both on this phone (or computer) only:
  *   - an optional delete PIN, off until someone sets it, asked before anything is deleted. It is kept only as a
  *     PBKDF2-SHA256 hash (WebCrypto, random salt, 150,000 rounds). Five wrong tries in a row mean a 1-minute wait,
  *     doubling with each further miss, kept across reloads. Forgot it: a 24-hour wait, then it turns off by itself.
@@ -16,6 +16,10 @@
  *   VictisDeleteGuard.openSettings();  // the "Delete protection" row on More / Settings
  *   VictisDeleteGuard.openTrash();     // Recently deleted
  *
+ * Words: the sheets say "phone" inside the Android app (Capacitor's native platform, or the window.__victisAndroid flag
+ * some Victis apps set in their Android wrapper) and "device" on a website or computer. init({ device: 'phone' }) or
+ * init({ device: 'device' }) overrides that.
+ *
  * Storage: localStorage keys "victis-delete-guard.<app>.pin", ".tries", ".forgot" and ".trash" (inside Victis Dev
  * every app tab shares one origin, so every key carries the app's repo name). init({ store: { get(key), set(key,
  * value) } }) swaps localStorage for the app's own synchronous store: get returns a string or null, set(key, null)
@@ -29,8 +33,18 @@
   var KEEP_DAYS = 30, FORGOT_WAIT = DAY, ITERATIONS = 150000;
   var FREE_TRIES = 5, FIRST_WAIT = 60000, MAX_WAIT = DAY;
   var PIN_RE = /^[0-9]{4,8}$/;
-  var NOT_KEPT = "Couldn't keep a copy in Recently deleted, so nothing was deleted. The phone's storage may be full: emptying Recently deleted or freeing some space makes room.";
   var cfg = null;
+
+  /** "phone" inside the Android app, "device" on a website or computer; init({ device }) overrides it. */
+  function where() {
+    if (cfg && (cfg.device === 'phone' || cfg.device === 'device')) return cfg.device;
+    try {
+      var cap = root.Capacitor;
+      if (cap && typeof cap.isNativePlatform === 'function' && cap.isNativePlatform()) return 'phone';
+    } catch (e) { /* not inside the app */ }
+    return root.__victisAndroid === true ? 'phone' : 'device';
+  }
+  function notKept() { return "Couldn't keep a copy in Recently deleted, so nothing was deleted. The " + where() + "'s storage may be full: emptying Recently deleted or freeing some space makes room."; }
 
   // ---- Storage ----------------------------------------------------------------------------------------------------
   var local = {
@@ -65,7 +79,7 @@
 
   // ---- Recently deleted -----------------------------------------------------------------------------------------
   function valid(x) { return x && typeof x === 'object' && typeof x.id === 'string' && typeof x.at === 'number' && isFinite(x.at); }
-  /** The trash still in date. Items older than 30 days are removed from the phone as it reads. */
+  /** The trash still in date. Items older than 30 days are removed as it reads. */
   function purge() {
     var all = read('trash', []);
     if (!Array.isArray(all)) all = [];
@@ -94,7 +108,7 @@
       var back = read('trash', []);
       if (!Array.isArray(back) || !back.some(function (x) { return x && x.id === item.id; })) throw new Error('not kept');
     } catch (e) {
-      var err = new Error(NOT_KEPT);
+      var err = new Error(notKept());
       err.code = 'VDG_NOT_KEPT';
       throw err;
     }
@@ -285,7 +299,7 @@
     return openSheet(o.title || 'Enter the delete PIN', 'pin', function (s) {
       s.box.appendChild(el('p', null, o.text));
       var fu = forgotUntil();
-      if (fu && o.showWait) s.box.appendChild(el('p', { class: 'vdg-m' }, 'Someone tapped "Forgot the PIN?" on this phone. The PIN turns off by itself on ' + fmtWhen(fu) + '. Entering it stops that.'));
+      if (fu && o.showWait) s.box.appendChild(el('p', { class: 'vdg-m' }, 'Someone tapped "Forgot the PIN?" on this ' + where() + '. The PIN turns off by itself on ' + fmtWhen(fu) + '. Entering it stops that.'));
       var form = el('form', { novalidate: 'novalidate' });
       var input = pinInput('vdg-pin-' + uid, 'PIN', form);
       var st = statusLine(form);
@@ -331,7 +345,7 @@
   /** Asks for a new PIN twice and saves it. Resolves true once it's saved. */
   function newPinSheet(title) {
     return openSheet(title, 'set-pin', function (s) {
-      s.box.appendChild(el('p', null, 'The PIN is asked before anything in ' + cfg.name + ' is deleted. Pick 4 to 8 numbers that others who use this phone don\'t know.'));
+      s.box.appendChild(el('p', null, 'The PIN is asked before anything in ' + cfg.name + ' is deleted. Pick 4 to 8 numbers that others who use this ' + where() + ' don\'t know.'));
       s.box.appendChild(el('p', { class: 'vdg-m' }, 'If you forget it, nothing is lost: it turns off by itself 24 hours after you tap "Forgot the PIN?", and Recently deleted keeps what you delete for 30 days.'));
       var form = el('form', { novalidate: 'novalidate' });
       var a = pinInput('vdg-new-' + uid, 'New PIN (4 to 8 numbers)', form);
@@ -348,7 +362,7 @@
         if (!PIN_RE.test(p1)) { say(st, 'A PIN is 4 to 8 numbers.', true); a.focus(); return; }
         if (p1 !== p2) { say(st, "The two PINs don't match. Please type them again.", true); b.value = ''; b.focus(); return; }
         ok.disabled = true; say(st, 'Saving…');
-        savePin(p1).then(function () { s.close(true); }, function () { ok.disabled = false; say(st, "Couldn't save the PIN on this phone. Its storage may be full.", true); });
+        savePin(p1).then(function () { s.close(true); }, function () { ok.disabled = false; say(st, "Couldn't save the PIN on this " + where() + ". Its storage may be full.", true); });
       };
     }, false);
   }
@@ -369,7 +383,7 @@
     var open = document.querySelector('.vdg-back[data-vdg="trash"]');
     if (open) return Promise.resolve();
     return openSheet('Recently deleted', 'trash', function (s) {
-      s.box.appendChild(el('p', { class: 'vdg-m' }, 'What you delete in ' + cfg.name + ' stays here for 30 days, on this phone only. Then it\'s removed for good.'));
+      s.box.appendChild(el('p', { class: 'vdg-m' }, 'What you delete in ' + cfg.name + ' stays here for 30 days, on this ' + where() + ' only. Then it\'s removed for good.'));
       var holder = el('div'), st = statusLine(s.box), row = el('div', { class: 'vdg-row' });
       s.box.insertBefore(holder, st);
       var empty = button('Empty now'), close = button('Close', 'vdg-primary');
@@ -410,7 +424,7 @@
           return confirmSheet('Empty Recently deleted?', 'The ' + plural(n, 'thing', 'things') + ' in it will be gone for good. This can\'t be undone.', 'Empty now', true);
         }).then(function (yes) {
           if (!yes) return;
-          try { emptyTrash(); say(st, 'Recently deleted is empty.'); } catch (e) { say(st, "Couldn't empty it on this phone.", true); }
+          try { emptyTrash(); say(st, 'Recently deleted is empty.'); } catch (e) { say(st, "Couldn't empty it on this " + where() + ".", true); }
           paint();
           s.title.focus();
         });
@@ -423,7 +437,7 @@
     tick();
     if (document.querySelector('.vdg-back[data-vdg="settings"]')) return Promise.resolve();
     return openSheet('Delete protection', 'settings', function (s) {
-      s.box.appendChild(el('p', null, 'Two things keep what\'s deleted in ' + cfg.name + ' safe, on this phone only: an optional PIN asked before anything is deleted, and Recently deleted, which keeps what you delete for 30 days so you can bring it back.'));
+      s.box.appendChild(el('p', null, 'Two things keep what\'s deleted in ' + cfg.name + ' safe, on this ' + where() + ' only: an optional PIN asked before anything is deleted, and Recently deleted, which keeps what you delete for 30 days so you can bring it back.'));
       var holder = el('div'), st = statusLine(s.box), row = el('div', { class: 'vdg-row' }), close = button('Close', 'vdg-primary');
       s.box.insertBefore(holder, st);
       row.appendChild(close); s.box.appendChild(row);
@@ -436,7 +450,7 @@
         pin.appendChild(el('h3', null, 'Delete PIN'));
         var btns = el('div', { class: 'vdg-row vdg-start' });
         if (!info.pin) {
-          pin.appendChild(el('p', null, 'Off. Anyone using this phone can delete things in ' + cfg.name + '.'));
+          pin.appendChild(el('p', null, 'Off. Anyone using this ' + where() + ' can delete things in ' + cfg.name + '.'));
           var set = button('Set a PIN', 'vdg-primary');
           set.onclick = function () { after(newPinSheet('Set a delete PIN'), 'The delete PIN is on.'); };
           btns.appendChild(set);
@@ -502,7 +516,8 @@
   function init(options) {
     if (!options || !options.app || !options.name) throw new Error('VictisDeleteGuard.init needs app (repo name) and name');
     if (options.store && (typeof options.store.get !== 'function' || typeof options.store.set !== 'function')) throw new Error('VictisDeleteGuard store needs get(key) and set(key, value)');
-    cfg = { app: String(options.app), name: String(options.name), restore: typeof options.restore === 'function' ? options.restore : null, store: options.store || null };
+    if (options.device != null && options.device !== 'phone' && options.device !== 'device') throw new Error("VictisDeleteGuard device is 'phone' or 'device'");
+    cfg = { app: String(options.app), name: String(options.name), restore: typeof options.restore === 'function' ? options.restore : null, store: options.store || null, device: options.device || null };
     tick();
     return api;
   }
@@ -510,7 +525,9 @@
   var api = {
     init: init, allow: allow, keep: keep, list: list, remove: remove, openTrash: openTrash, openSettings: openSettings,
     hasPin: hasPin, status: status, back: back, isOpen: function () { return stack.length > 0; },
-    KEEP_DAYS: KEEP_DAYS, ITERATIONS: ITERATIONS, NOT_KEPT: NOT_KEPT,
+    device: where, KEEP_DAYS: KEEP_DAYS, ITERATIONS: ITERATIONS,
   };
+  /** The storage-full sentence, saying "phone" or "device" as it is right now. */
+  Object.defineProperty(api, 'NOT_KEPT', { enumerable: true, get: notKept });
   root.VictisDeleteGuard = api;
 })(typeof window !== 'undefined' ? window : this);

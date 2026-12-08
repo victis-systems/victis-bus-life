@@ -1,6 +1,6 @@
 See when the next bus comes, even with no data, no signal and no account.
 
-Bus Life is a free app for people who ride the bus. Load your city's timetable once, and from then on Bus Life shows the next buses at your stop and the full day's times, all on your phone.
+Bus Life is an app for people who ride the bus. Load your city's timetable once, and from then on Bus Life shows the next buses at your stop and the full day's times, all on your phone.
 
 NO TRACKING
 
