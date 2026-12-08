@@ -1,6 +1,6 @@
 // Bus Life: the screens.
 import * as S from './schedule.js';
-import { loadFeed, listFeeds, deleteFeed, loadSettings, saveSettings, askToKeep, spaceInfo } from './store.js';
+import { loadFeed, listFeeds, deleteFeed, loadSettings, saveSettings, askToKeep, spaceInfo, listRemovedFeeds, markFeedRemoved, unmarkFeedRemoved, purgeRemovedFeed } from './store.js';
 import { CATALOG_PAGE, CATALOG_ZIP, MIN_FEEDS, catalogRow, finishCatalog, isScheduleEntry, validCatalog } from './catalog.js';
 
 const VERSION = '1.0.0';
@@ -77,6 +77,88 @@ function toast(msg, action, onAction) {
   setTimeout(() => t.remove(), action ? 6000 : 3000);
 }
 
+// ---------- Delete protection (js/victis-delete-guard.js, the _kits/delete-guard kit) ----------
+// Derek, 2026-12-08: "Add it to all apps". Before anything is deleted: the delete PIN when one is set, then a copy in
+// Recently deleted for 30 days, on this device only. If the copy can't be kept, nothing is deleted. A removed
+// timetable is too big for Recently deleted's own storage: it stays in IndexedDB, marked as removed (store.js), while
+// Recently deleted holds its entry, and is deleted for good once that entry is gone (after 30 days, or Empty now).
+function G() { return window.VictisDeleteGuard || null; }
+/**
+ * Asks the delete PIN (when one is set), then keeps `payload` in Recently deleted. Resolves { id } when the delete
+ * may go ahead (id is the Recently deleted copy, or null when nothing needed keeping), or null when it mustn't.
+ */
+function guardDelete(what, kind, label, payload, action) {
+  const g = G();
+  if (!g) return Promise.resolve({ id: null });
+  return g.allow({ what, action }).then((ok) => {
+    if (!ok) return null;
+    if (!kind) return { id: null };
+    try { return { id: g.keep({ kind, label, data: payload }) }; } catch (err) { toast(err.message); return null; }
+  });
+}
+/** Drops a Recently deleted copy when the delete didn't happen after all (or Undo put it back). */
+function unkeep(gd) { const g = G(); if (g && gd && gd.id) { try { g.remove(gd.id); } catch { /* it goes on its own after 30 days */ } } }
+const where = () => (isNative() ? 'phone' : 'device');
+const guardSentence = () => `Delete protection: an optional PIN before anything is deleted, and Recently deleted keeps what you delete for 30 days, on this ${where()} only.`;
+function favLabel(f) {
+  const feed = state.feeds.get(f.feed);
+  return ('My stop: ' + (f.name || f.stop) + (feed && state.feeds.size > 1 ? ' (' + feed.meta.name + ')' : '')).slice(0, 200);
+}
+/** Brings back one thing from Recently deleted. True once it's back (then it leaves Recently deleted). */
+async function restoreDeleted(item) {
+  const x = item.data || {};
+  try {
+    if (item.kind === 'stop') {
+      const f = x.fav;
+      if (!f || typeof f.feed !== 'string' || typeof f.stop !== 'string') return false;
+      const favs = state.settings.favorites;
+      if (!favs.some((y) => y.feed === f.feed && y.stop === f.stop)) {
+        const back = { feed: f.feed, stop: f.stop, name: String(f.name || '') };
+        favs.splice(Math.min(Math.max(0, +x.at || 0), favs.length), 0, back);
+        if (!save()) { favs.splice(favs.indexOf(back), 1); toast('Couldn\'t save on this device. Is its storage full?'); return false; }
+      }
+    } else if (item.kind === 'timetable') {
+      if (typeof x.id !== 'string') return false;
+      const r = await unmarkFeedRemoved(x.id, x.deletedAt);
+      if (r === 'gone') { toast('That timetable isn\'t on this device any more. Get it again from More.'); return false; }
+      if (!state.feeds.has(x.id)) {
+        const feed = await loadFeed(x.id);
+        if (!feed || !feed.byStop) return false;
+        state.feeds.set(x.id, feed);
+      }
+    } else return false;
+  } catch (err) { toast(err.message); return false; }
+  if (!document.querySelector('.sheet-back')) rerenderKeepingScroll();
+  return true;
+}
+/** Deletes for good the removed timetables Recently deleted no longer holds (30 days passed, or Empty now). */
+async function purgeRemoved() {
+  const g = G();
+  if (!g) return;
+  let held, removed;
+  try { held = new Set(g.list().filter((it) => it.kind === 'timetable' && it.data).map((it) => it.data.id + '\n' + it.data.deletedAt)); } catch { return; }
+  try { removed = await listRemovedFeeds(); } catch { return; }
+  for (const m of removed) {
+    if (held.has(m.id + '\n' + m.deletedAt)) continue;
+    try { await purgeRemovedFeed(m.id, m.deletedAt); } catch { /* tried again next time */ }
+  }
+}
+function afterGuardSheet() {
+  if (!document.querySelector('.sheet-back') && (top().view === 'more' || top().view === 'home')) rerenderKeepingScroll();
+  purgeRemoved();
+}
+function guardCard() {
+  const gs = G() ? G().status() : null;
+  if (!gs) return '';
+  return `<div class="card" id="guard-card">
+      <h2>Delete protection</h2>
+      <p class="small">An optional PIN before anything is deleted, and Recently deleted keeps what you delete for 30 days, on this ${where()} only.</p>
+      <p class="small muted">${gs.pin ? 'Delete PIN is on.' : 'Delete PIN is off.'} ${gs.kept ? (gs.kept === 1 ? '1 thing' : gs.kept + ' things') + ' in Recently deleted.' : 'Nothing in Recently deleted.'}</p>
+      <button type="button" class="btn" data-act="guard-settings">Delete protection</button>
+      <button type="button" class="btn" data-act="guard-trash">Recently deleted</button>
+    </div>`;
+}
+
 function applyLook() {
   const r = document.documentElement;
   r.dataset.theme = state.settings.theme || 'auto';
@@ -118,6 +200,8 @@ window.addEventListener('popstate', () => {
 window.__busLifeBack = () => {
   // The Report a bug screen sits on top of everything: Back closes it first (it closes on Escape).
   if (document.querySelector('.vrb-back')) { document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true })); return true; }
+  // So do the Delete protection sheets (the PIN, Recently deleted): Back closes the one on top.
+  if (G() && G().back()) return true;
   if (document.querySelector('.sheet-back')) { closeSheet(); return true; }
   if (state.stack.length > 1) { history.back(); return true; }
   if (state.tab !== 'home') { setTab('home'); return true; }
@@ -221,6 +305,7 @@ function viewWelcome() {
       <p>No account, no ads, no tracking. Your stops stay on this device.</p>
       <p>Times come from each transit agency's published timetable. They are scheduled times, not live bus tracking.</p>
       <button type="button" class="btn" data-act="reportbug">Report a bug</button>
+      ${G() && G().status().kept ? '<button type="button" class="btn" data-act="guard-trash">Recently deleted</button>' : ''}
     </div>
   </main>`;
 }
@@ -540,10 +625,12 @@ function viewMore() {
       <p class="small">Something not working? Tell us what happened. You see exactly what gets sent before you send it.</p>
       <button type="button" class="btn" data-act="reportbug">Report a bug</button>
     </div>
+    ${guardCard()}
     <div class="card small">
       <h2>Privacy</h2>
       <p>Bus Life has no account, no ads and no trackers. Your stops and settings stay on this device.</p>
       <p>Bus Life works offline and never goes online by itself. It only goes online when you tap to download a timetable, straight from the transit agency's own website, when you tap Send on a bug report, or to update the agency list from MobilityData's page on github.com. Report a bug sends your words, the app version and the Android version to the Victis bug intake (bugs.victis.systems), only when you tap Send. A report written with no connection waits on the phone and goes when it's back online. "Stops near me" uses your location on this device only; it is never sent anywhere.</p>
+      <p>${esc(guardSentence())}</p>
       <p>Questions about privacy: victis.systems@gmail.com</p>
     </div>
     <div class="card small">
@@ -574,7 +661,19 @@ function feedInfoSheet(id) {
     if (b.dataset.act === 'update') { closeSheet(); updateFeed(id); }
     if (b.dataset.act === 'remove') {
       b.disabled = true;
-      await deleteFeed(id);
+      // The delete PIN (when one is set) and a place in Recently deleted come first. The timetable itself stays on
+      // this device, marked as removed, while Recently deleted holds it (see store.js).
+      const at = new Date().toISOString();
+      const gd = await guardDelete(`the ${m.name} timetable`, 'timetable', ('Timetable: ' + m.name).slice(0, 200), { id, name: m.name, deletedAt: at }, 'Remove');
+      if (!gd) { b.disabled = false; return; }
+      try {
+        if (gd.id) await markFeedRemoved(id, at); else await deleteFeed(id);
+      } catch {
+        unkeep(gd);
+        b.disabled = false;
+        toast('Couldn\'t remove it. Try again.');
+        return;
+      }
       state.feeds.delete(id);
       closeSheet();
       toast(`Removed ${m.name}`);
@@ -1068,8 +1167,13 @@ $app.addEventListener('click', (e) => {
       break;
     }
     case 'unfav': {
-      state.settings.favorites = state.settings.favorites.filter((f) => !(f.feed === b.dataset.feed && f.stop === b.dataset.stop));
-      save(); render();
+      const gone = state.settings.favorites.find((f) => f.feed === b.dataset.feed && f.stop === b.dataset.stop);
+      if (!gone) break;
+      guardDelete('this stop from My stops', 'stop', favLabel(gone), { fav: gone, at: state.settings.favorites.indexOf(gone) }).then((gd) => {
+        if (!gd) return;
+        state.settings.favorites = state.settings.favorites.filter((f) => !(f.feed === gone.feed && f.stop === gone.stop));
+        save(); render();
+      });
       break;
     }
     case 'fav': toggleFav(scr); break;
@@ -1085,6 +1189,8 @@ $app.addEventListener('click', (e) => {
     case 'update': updateFeed(b.dataset.feed); break;
     case 'updatelist': updateListSheet(); break;
     case 'reportbug': if (window.VictisReportBug) window.VictisReportBug.open(); break;
+    case 'guard-settings': if (G()) G().openSettings().then(afterGuardSheet); break;
+    case 'guard-trash': if (G()) G().openTrash().then(afterGuardSheet); break;
     default: break;
   }
 });
@@ -1104,9 +1210,17 @@ function toggleFav(scr) {
   const favs = state.settings.favorites;
   const i = favs.findIndex((f) => f.feed === feed.id && f.stop === id);
   if (i >= 0) {
-    const removed = favs.splice(i, 1)[0];
-    save(); render();
-    toast('Removed from My stops', 'Undo', () => { state.settings.favorites.splice(i, 0, removed); save(); render(); });
+    // The delete PIN (when one is set) and a copy in Recently deleted come first; Undo stays as it was.
+    const gone = favs[i];
+    guardDelete('this stop from My stops', 'stop', favLabel(gone), { fav: gone, at: i }).then((gd) => {
+      if (!gd) return;
+      const now = state.settings.favorites;
+      const j = now.indexOf(gone);
+      if (j < 0) { unkeep(gd); return; }
+      const removed = now.splice(j, 1)[0];
+      save(); render();
+      toast('Removed from My stops', 'Undo', () => { state.settings.favorites.splice(j, 0, removed); save(); render(); unkeep(gd); });
+    });
   } else {
     favs.push({ feed: feed.id, stop: id, name: feed.stops.name[scr.s] });
     save(); render();
@@ -1117,6 +1231,7 @@ function toggleFav(scr) {
 // ---------- start ----------
 async function start() {
   applyLook();
+  if (G()) G().init({ app: 'victis-bus-life', name: 'Bus Life', restore: restoreDeleted });
   try {
     state.metas = await listFeeds();
     for (const m of state.metas) {
@@ -1132,6 +1247,7 @@ async function start() {
   }
   try { history.replaceState({ depth: 1 }, ''); } catch { /* ignore */ }
   render();
+  purgeRemoved();
   // Report a bug (More): sends only on Send; one written offline waits on the phone and goes when it's back online.
   if (window.VictisReportBug) window.VictisReportBug.init({ app: 'victis-bus-life', name: 'Bus Life', version: VERSION });
   if ('serviceWorker' in navigator && location.protocol === 'https:' && !window.Capacitor && location.hostname !== 'localhost') {

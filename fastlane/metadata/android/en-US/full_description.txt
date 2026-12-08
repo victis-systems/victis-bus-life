@@ -6,6 +6,8 @@ NO TRACKING
 
 There's no account, no ads and no analytics. Your saved stops stay on your phone. Victis can't see them, and no one else can either.
 
+Delete protection: an optional PIN before anything is deleted, and Recently deleted keeps what you delete for 30 days, on this phone only.
+
 Questions about privacy: victis.systems@gmail.com
 
 WORKS WITHOUT INTERNET

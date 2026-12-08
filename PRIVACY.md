@@ -1,6 +1,6 @@
 # Bus Life Privacy Policy
 
-Last updated: December 7, 2026
+Last updated: December 8, 2026
 
 Bus Life is a free app from Victis. The short version: nothing about you leaves your device, and the app only goes online
 when you tap to download something or to send a bug report.
@@ -12,6 +12,8 @@ when you tap to download something or to send a bug report.
 
 All of this is stored only on your device, inside the app's own storage. It isn't sent to Victis or anyone else.
 Removing a timetable in More, or uninstalling the app, deletes it.
+
+Delete protection: an optional PIN before anything is deleted, and Recently deleted keeps what you delete for 30 days, on this device only. Both are under More. The PIN is kept only as a scrambled check value (PBKDF2), never as the PIN itself, and after 5 wrong tries in a row there's a short wait before the next try. If you forget it, "Forgot the PIN?" turns it off by itself after 24 hours. Recently deleted never goes in a backup file, everything in it is deleted after 30 days, and "Empty now" deletes it right away. A removed timetable stays set aside on your device while it's in Recently deleted, then it's deleted for good.
 
 ## Internet
 

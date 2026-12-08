@@ -31,6 +31,22 @@ at any stop with no signal. It runs on Android (Capacitor) and in a computer's b
   `catalog.json` from MobilityData and refuses a list with fewer than 500 agencies. The app tells people this and
   links to github.com/MobilityData/mobility-database-catalogs.
 - **Offline first.** After a timetable is loaded, everything works with no connection.
+- **Delete protection** (Derek, 2026-12-08: "Add it to all apps"). Delete protection: an optional PIN before anything
+  is deleted, and Recently deleted keeps what you delete for 30 days, on this phone only (the computer version says
+  "on this device only"; `where()` in `js/app.js` picks the word). `js/victis-delete-guard.js` is an unchanged copy of
+  `_kits/delete-guard/web/` (localStorage keys `victis-delete-guard.victis-bus-life.*`; the PIN is kept only as a
+  PBKDF2 hash), loaded before `js/app.js`, listed in `sw.js`. Every delete goes through `guardDelete()`: the PIN
+  (`allow`), then a copy in Recently deleted (`keep`; if it can't be written, nothing is deleted), then the delete. It
+  covers removing a stop from My stops (the star, whose toast Undo stays and also drops the Recently deleted copy, and
+  "This stop isn't in the new timetable. Tap to remove it.") and removing a timetable. A timetable is too big for
+  Recently deleted's own storage: it stays in IndexedDB with `meta.deletedAt` set (`markFeedRemoved` in
+  `js/store.js`; `listFeeds()` leaves it out) while Recently deleted holds its entry, and `purgeRemoved()` deletes it
+  for good once the entry is gone (30 days, or Empty now; checked at start and when the kit's sheets close). Loading
+  the same timetable again clears the mark. Not deletes: "Get the newest timetable" (it replaces the agency's old
+  timetable with its new one), "Update the list now", Recently viewed, settings. `restoreDeleted()` puts a stop back
+  where it was (unless it's already there) and unmarks a timetable. More has the Delete protection card after Report
+  a bug; with no timetable left (no tabs), the first screen shows Recently deleted while it holds something. Back
+  closes the kit's sheets first. Tests: `tests/delete-guard.test.mjs`.
 - **No Google at all**, no analytics, ad SDKs or trackers, no outside fonts, no maps. The only exception is plain
   YouTube links (Help videos in More).
 - **No trip planning, maps or live tracking.** Keep it to stops, next buses and timetables. Big buttons, plain words.
@@ -43,7 +59,7 @@ at any stop with no signal. It runs on Android (Capacitor) and in a computer's b
 ## Tests
 
 `npm install`, then `npm test`: core tests (fixture feed with every tricky case), crash tests (damaged and cut-off
-zips must give a plain message, never an exception), screen tests in jsdom with fake-indexeddb, and the Report a bug browser test (headless Edge with Playwright from
+zips must give a plain message, never an exception), screen tests in jsdom with fake-indexeddb, the Report a bug and Delete protection browser tests (headless Edge with Playwright from
 `LegacyLife/node_modules`; skipped where those aren't there). Tests fake the bug intake; never send a test report to the
 real one. Set
 `BUS_LIFE_FEEDS=/folder/of/zips` to also load real timetables.

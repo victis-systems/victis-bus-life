@@ -58,7 +58,8 @@ test("text is drawn in Inter, loaded from the app's own fonts/ folder, and nothi
     assert.ok(loaded.includes("400"), "Inter 400 loaded, got " + JSON.stringify(loaded));
     assert.match(await page.evaluate(() => getComputedStyle(document.body).fontFamily), startsWithInter);
 
-    // The Report a bug sheet (the shared kit) is in Inter too.
+    // The Report a bug sheet (the shared kit) is in Inter too. It can open once the app has started.
+    await page.waitForFunction(() => window.__busLife && !/Opening Bus Life/.test(document.body.textContent));
     await page.evaluate(() => window.VictisReportBug.open());
     await page.locator(".vrb").waitFor();
     assert.match(await page.locator(".vrb").evaluate((el) => getComputedStyle(el).fontFamily), startsWithInter);
