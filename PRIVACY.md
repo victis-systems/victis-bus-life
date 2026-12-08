@@ -48,4 +48,4 @@ location is used on your device and never sent or kept. You can choose approxima
 
 ## Contact
 
-Questions about this policy: use the contact details on victis.systems.
+Questions about this policy? Email victis.systems@gmail.com.

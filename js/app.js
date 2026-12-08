@@ -544,6 +544,7 @@ function viewMore() {
       <h2>Privacy</h2>
       <p>Bus Life has no account, no ads and no trackers. Your stops and settings stay on this device.</p>
       <p>Bus Life works offline and never goes online by itself. It only goes online when you tap to download a timetable, straight from the transit agency's own website, when you tap Send on a bug report, or to update the agency list from MobilityData's page on github.com. Report a bug sends your words, the app version and the Android version to the Victis bug intake (bugs.victis.systems), only when you tap Send. A report written with no connection waits on the phone and goes when it's back online. "Stops near me" uses your location on this device only; it is never sent anywhere.</p>
+      <p>Questions about privacy: victis.systems@gmail.com</p>
     </div>
     <div class="card small">
       <h2>About</h2>

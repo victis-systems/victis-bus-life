@@ -6,6 +6,8 @@ NO TRACKING
 
 There's no account, no ads and no analytics. Your saved stops stay on your phone. Victis can't see them, and no one else can either.
 
+Questions about privacy: victis.systems@gmail.com
+
 WORKS WITHOUT INTERNET
 
 Bus Life never goes online by itself. It connects only when you tap Download on your city's timetable, straight from your transit agency's website (or let your browser download it instead), and when you tap Send on a bug report. After that, everything works offline.
