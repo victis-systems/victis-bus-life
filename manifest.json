@@ -2,7 +2,7 @@
   "id": "/",
   "name": "Bus Life",
   "short_name": "Bus Life",
-  "description": "Bus timetables that work with no signal. Load your city's timetable once, then see the next bus at your stop. No account, no tracking.",
+  "description": "Bus timetables that work with no signal. Load your city's timetable once, then see the next bus at your stop. Free, no account, no tracking.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
