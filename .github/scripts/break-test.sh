@@ -98,8 +98,13 @@ tap_field() {
   return 1
 }
 
-# Taps the first thing whose text is exactly $1.
+# Taps the first thing whose text is exactly $1. Used for buttons on sheets,
+# which slide up over the tab bar, so low taps are fine here.
 tap_exact() {
+  local want="$1" b old=$LOW_OK
+  LOW_OK=1; _tap_exact "$@"; local r=$?; LOW_OK=$old; return $r
+}
+_tap_exact() {
   local want="$1" b
   for i in $(seq 1 "${2:-12}"); do
     if dump; then
@@ -118,7 +123,7 @@ tap_exact() {
   return 1
 }
 
-tab_more() { LOW_OK=1; tap_exact "More" 2 || tap_exact "☰More" 2 || tap_text "More" 4; local r=$?; LOW_OK=0; return $r; }
+tab_more() { tap_exact "More" 2 || tap_exact "☰More" 2 || { LOW_OK=1; tap_text "More" 4; local r=$?; LOW_OK=0; return $r; }; }
 
 list_line() { grep -o 'text="[0-9,]* agencies[^"]*"' "$OUT/ui.xml" | head -1; }
 
