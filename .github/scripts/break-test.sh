@@ -49,6 +49,16 @@ alive() {
   echo "OK: $1"
 }
 
+# A node is tappable only if it has a real size on screen (the WebView
+# reports things scrolled out of view as [0,0][0,0] or upside down).
+# The bottom tab bar covers the last ~70 px, so other things must sit above it.
+LOW_OK=0
+on_screen() {
+  [ "$3" -gt "$1" ] && [ "$4" -gt "$2" ] && [ "$2" -ge 24 ] || return 1
+  [ "$LOW_OK" = 1 ] || [ $(( ($2 + $4) / 2 )) -lt 505 ]
+}
+scroll_down() { adb shell input swipe 160 450 160 150 400; sleep 2; }
+
 # Taps the first thing on screen whose text or description contains $1.
 tap_text() {
   local want="$1" b
@@ -56,6 +66,7 @@ tap_text() {
     if dump; then
       b=$(grep -o "<node [^>]*\(text\|content-desc\|hint\)=\"[^\"]*$want[^\"]*\"[^>]*>" "$OUT/ui.xml" \
           | grep -o 'bounds="\[[0-9]*,[0-9]*\]\[[0-9]*,[0-9]*\]"' | head -1 | grep -o '[0-9]\+' | tr '\n' ' ')
+      if [ -n "$b" ] && ! on_screen $b; then scroll_down; b=""; fi
       if [ -n "$b" ]; then
         set -- $b
         adb shell input tap $(( ($1 + $3) / 2 )) $(( ($2 + $4) / 2 ))
@@ -94,6 +105,7 @@ tap_exact() {
     if dump; then
       b=$(grep -o "<node [^>]*text=\"$want\"[^>]*>" "$OUT/ui.xml" \
           | grep -o 'bounds="\[[0-9]*,[0-9]*\]\[[0-9]*,[0-9]*\]"' | tail -1 | grep -o '[0-9]\+' | tr '\n' ' ')
+      if [ -n "$b" ] && ! on_screen $b; then scroll_down; b=""; fi
       if [ -n "$b" ]; then
         set -- $b
         adb shell input tap $(( ($1 + $3) / 2 )) $(( ($2 + $4) / 2 ))
@@ -106,7 +118,7 @@ tap_exact() {
   return 1
 }
 
-tab_more() { tap_exact "More" 2 || tap_exact "☰More" 2 || tap_text "More" 4; }
+tab_more() { LOW_OK=1; tap_exact "More" 2 || tap_exact "☰More" 2 || tap_text "More" 4; local r=$?; LOW_OK=0; return $r; }
 
 list_line() { grep -o 'text="[0-9,]* agencies[^"]*"' "$OUT/ui.xml" | head -1; }
 
