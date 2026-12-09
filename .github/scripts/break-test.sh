@@ -17,6 +17,8 @@ STEP=0
 
 fail() {
   echo "::error::$1"
+  echo "Screen at the failure (class | text | hint | id | bounds):"
+  dump && grep -o '<node [^>]*>' "$OUT/ui.xml" | sed -E 's/.*text="([^"]*)".*resource-id="([^"]*)".*class="([^"]*)".*bounds="([^"]*)".*/\3 | \1 | \2 | \4/' | grep -v '^android.view.View |  | ' | head -60
   adb exec-out screencap -p > "$OUT/fail.png" 2>/dev/null || true
   adb logcat -d > "$OUT/logcat-break.txt" 2>/dev/null || true
   exit 1
@@ -53,6 +55,25 @@ tap_text() {
   for i in $(seq 1 "${2:-12}"); do
     if dump; then
       b=$(grep -o "<node [^>]*\(text\|content-desc\|hint\)=\"[^\"]*$want[^\"]*\"[^>]*>" "$OUT/ui.xml" \
+          | grep -o 'bounds="\[[0-9]*,[0-9]*\]\[[0-9]*,[0-9]*\]"' | head -1 | grep -o '[0-9]\+' | tr '\n' ' ')
+      if [ -n "$b" ]; then
+        set -- $b
+        adb shell input tap $(( ($1 + $3) / 2 )) $(( ($2 + $4) / 2 ))
+        sleep 2
+        return 0
+      fi
+    fi
+    sleep 5
+  done
+  return 1
+}
+
+# Taps the first text box on screen (a WebView search field).
+tap_field() {
+  local b
+  for i in $(seq 1 6); do
+    if dump; then
+      b=$(grep -o '<node [^>]*class="android.widget.EditText"[^>]*>' "$OUT/ui.xml" \
           | grep -o 'bounds="\[[0-9]*,[0-9]*\]\[[0-9]*,[0-9]*\]"' | head -1 | grep -o '[0-9]\+' | tr '\n' ' ')
       if [ -n "$b" ]; then
         set -- $b
@@ -117,15 +138,15 @@ get_feed() {
   tap_text "Find my bus system" 3 || tap_text "Add another city" 3 || {
     tab_more; tap_text "Add another city" || fail "couldn't find the button to add a timetable"; }
   # Focus the search box (its hint text shows when it is empty).
-  tap_text "For example" || fail "couldn't find the agency search box"
+  tap_field || tap_text "For example" 2 || fail "couldn't find the agency search box"
   adb shell input text "$query"
   sleep 3
-  shot "search-$query"
+  shot "search-${query//%s/-}"
   tap_text "$pick" || fail "the search for '$query' didn't show '$pick'"
-  shot "confirm-$query"
+  shot "confirm-${query//%s/-}"
   tap_exact "Download" || fail "no Download button for $pick"
-  wait_text "$done_text" 60 || { shot "stuck-$query"; fail "the $pick timetable didn't finish loading"; }
-  shot "loaded-$query"
+  wait_text "$done_text" 60 || { shot "stuck-${query//%s/-}"; fail "the $pick timetable didn't finish loading"; }
+  shot "loaded-${query//%s/-}"
 }
 
 adb logcat -c
@@ -154,7 +175,7 @@ alive "turning the screen"
 echo "== 4. Download a big timetable"
 net enable
 tab_more || fail "couldn't open More"
-get_feed "Maryland Transit" "Maryland Transit Administration" "My stops\|Stops\|Search stops"
+get_feed "Maryland%sTransit" "Maryland Transit Administration" "My stops\|Stops\|Search stops"
 alive "downloading the 6 MB MTA local bus timetable"
 
 echo "== 5. Update the agency list on the phone"
