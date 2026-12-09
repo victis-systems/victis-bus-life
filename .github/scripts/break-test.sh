@@ -141,6 +141,9 @@ get_feed() {
   tap_field || tap_text "For example" 2 || fail "couldn't find the agency search box"
   adb shell input text "$query"
   sleep 3
+  # Close the keyboard so the results aren't hidden behind it.
+  adb shell input keyevent KEYCODE_ESCAPE
+  sleep 2
   shot "search-${query//%s/-}"
   tap_text "$pick" || fail "the search for '$query' didn't show '$pick'"
   shot "confirm-${query//%s/-}"
@@ -187,7 +190,7 @@ alive "turning the screen"
 echo "== 4. Download a big timetable"
 net enable
 tab_more || fail "couldn't open More"
-get_feed "Maryland%sTransit" "Maryland Transit Administration" "My stops\|Stops\|Search stops"
+get_feed "Maryland%sTransit%sLocal%sBus" "Maryland Transit Administration" "My stops\|Stops\|Search stops"
 alive "downloading the 6 MB MTA local bus timetable"
 
 echo "== 5. Update the agency list on the phone"
