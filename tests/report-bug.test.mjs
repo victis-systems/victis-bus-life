@@ -67,7 +67,7 @@ test('Report a bug: sends only on Send, waits when offline, goes when back onlin
     await box.locator('#vrb-text').fill('Tapped a stop and the next buses list stayed empty.');
     const what = await box.locator('.vrb-what').textContent();
     assert.match(what, /Bus Life/);
-    assert.match(what, /1\.0\.0/);
+    assert.match(what, /1\.0\.2/);
     assert.match(what, /Android 16/);
     assert.equal(posts.length, 0, 'nothing goes before Send');
     await box.locator('.vrb-send').click();
@@ -75,7 +75,7 @@ test('Report a bug: sends only on Send, waits when offline, goes when back onlin
     assert.equal(posts.length, 1);
     assert.equal(posts[0].url, 'https://bugs.victis.systems/report');
     assert.deepEqual(Object.keys(posts[0].body).sort(), ['android', 'app', 'description', 'version']);
-    assert.deepEqual(posts[0].body, { app: 'victis-bus-life', version: '1.0.0', android: '16', description: 'Tapped a stop and the next buses list stayed empty.' });
+    assert.deepEqual(posts[0].body, { app: 'victis-bus-life', version: '1.0.2', android: '16', description: 'Tapped a stop and the next buses list stayed empty.' });
     assert.equal(await pending(), 0);
     await page.keyboard.press('Escape');
     assert.equal(await box.count(), 0, 'Escape closes it');

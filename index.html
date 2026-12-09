@@ -13,6 +13,13 @@
   <link rel="manifest" href="manifest.json">
   <link rel="icon" href="icon-192.png">
   <style>
+    /* Inter (SIL Open Font License 1.1, by Rasmus Andersson; fonts/LICENSE-Inter.txt), shipped inside the app so the
+       phone's own font isn't used and nothing is loaded from outside the app (Derek, 2026-12-07: "Inter in all apps"). */
+    @font-face { font-family: "Inter"; font-style: normal; font-weight: 400; font-display: swap; src: url(fonts/Inter-Regular.woff2) format("woff2"); }
+    @font-face { font-family: "Inter"; font-style: normal; font-weight: 600; font-display: swap; src: url(fonts/Inter-SemiBold.woff2) format("woff2"); }
+    @font-face { font-family: "Inter"; font-style: normal; font-weight: 700; font-display: swap; src: url(fonts/Inter-Bold.woff2) format("woff2"); }
+    /* Report a bug: the kit's sheet names system-ui, so Inter is put first here without editing the kit's copy. */
+    body .vrb { font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; }
     :root {
       --bg: #0d1117; --panel: #161b22; --panel2: #1f2630; --line: #30363d;
       --text: #e6edf3; --muted: #9aa6b2; --accent: #f2b33d; --accent-text: #1a1300;
@@ -36,7 +43,7 @@
     * { box-sizing: border-box; }
     [hidden] { display: none !important; }
     html, body { margin: 0; background: var(--bg); color: var(--text); }
-    body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; line-height: 1.4; -webkit-text-size-adjust: 100%; }
+    body { font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; line-height: 1.4; -webkit-text-size-adjust: 100%; }
     button, input, select { font: inherit; color: inherit; }
     a { color: var(--link); }
     #app { max-width: 760px; margin: 0 auto; min-height: 100vh; padding: 0 0 calc(5.2rem + env(safe-area-inset-bottom)); }

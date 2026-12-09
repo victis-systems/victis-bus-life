@@ -3,7 +3,7 @@ import * as S from './schedule.js';
 import { loadFeed, listFeeds, deleteFeed, loadSettings, saveSettings, askToKeep, spaceInfo } from './store.js';
 import { CATALOG_PAGE, CATALOG_ZIP, MIN_FEEDS, catalogRow, finishCatalog, isScheduleEntry, validCatalog } from './catalog.js';
 
-const VERSION = '1.0.0';
+const VERSION = '1.0.2';
 const REFRESH_MS = 20000;
 const $app = document.getElementById('app');
 const $tabs = document.getElementById('tabs');
