@@ -145,7 +145,19 @@ get_feed() {
   tap_text "$pick" || fail "the search for '$query' didn't show '$pick'"
   shot "confirm-${query//%s/-}"
   tap_exact "Download" || fail "no Download button for $pick"
-  wait_text "$done_text" 60 || { shot "stuck-${query//%s/-}"; fail "the $pick timetable didn't finish loading"; }
+  # While it works, a sheet titled "Getting your timetable" shows.
+  local gone=0
+  for i in $(seq 1 72); do
+    sleep 5
+    dump || continue
+    if grep -q "download the file itself" "$OUT/ui.xml"; then
+      shot "browser-fallback-${query//%s/-}"; fail "Bus Life couldn't download $pick itself and fell back to the browser"
+    fi
+    grep -q "That didn&apos;t work\|That didn't work" "$OUT/ui.xml" && { shot "import-failed-${query//%s/-}"; fail "loading the $pick timetable failed (see the screen above)"; }
+    grep -q "Getting your timetable" "$OUT/ui.xml" || { gone=1; break; }
+  done
+  [ "$gone" = 1 ] || { shot "stuck-${query//%s/-}"; fail "the $pick timetable didn't finish loading in 6 minutes"; }
+  wait_text "$done_text" 6 || { shot "stuck-${query//%s/-}"; fail "the $pick timetable didn't load (see the screen above)"; }
   shot "loaded-${query//%s/-}"
 }
 
