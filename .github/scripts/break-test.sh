@@ -142,8 +142,8 @@ get_feed() {
   adb shell input text "$query"
   sleep 3
   # Close the keyboard so the results aren't hidden behind it.
-  adb shell input keyevent KEYCODE_ESCAPE
-  sleep 2
+  # (Tapping the page title takes focus off the search box.)
+  tap_exact "Get a timetable" 2 || true
   shot "search-${query//%s/-}"
   tap_text "$pick" || fail "the search for '$query' didn't show '$pick'"
   shot "confirm-${query//%s/-}"
