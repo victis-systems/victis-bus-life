@@ -162,8 +162,8 @@ alive "downloading the Charm City Circulator timetable"
 echo "== 2. Offline: close the app, turn the network off, open it again"
 net disable
 restart
+wait_text "My stops" 12 || fail "with no network the saved timetable didn't show after a restart"
 shot "offline-restart"
-grep -qi "Charm City\|Search stops\|My stops" "$OUT/ui.xml" || fail "with no network the saved timetable didn't show after a restart"
 alive "opening offline with the saved timetable"
 
 echo "== 3. Turn the screen sideways and back"
