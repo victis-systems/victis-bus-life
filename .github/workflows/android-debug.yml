@@ -2,7 +2,8 @@
 # app, checks that the app asks only for the permissions in
 # android-app/allowed-permissions.txt (internet, used only when the person taps a download, and optional location),
 # then opens the APK on an emulator, silent, to check the page loads, a
-# timetable file opens and Back behaves. Nothing here signs, uploads anywhere,
+# timetable file opens and Back behaves, then tries to break it
+# (.github/scripts/break-test.sh). Nothing here signs, uploads anywhere,
 # or uses any secret.
 name: Android debug build
 
@@ -98,7 +99,7 @@ jobs:
           target: default
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
-          script: bash .github/scripts/smoke-test.sh app-debug.apk
+          script: bash .github/scripts/smoke-test.sh app-debug.apk && bash .github/scripts/break-test.sh
 
       - uses: actions/upload-artifact@v4
         if: always()
