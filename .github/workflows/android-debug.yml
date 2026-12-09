@@ -6,7 +6,7 @@
 # or uses any secret.
 name: Android debug build
 
-# Private repo (GitHub Actions minutes are out until 2027-01-01): pull requests to main or by hand only.
+# Runs on pull requests to main, or by hand from the Actions tab.
 on:
   pull_request:
     branches: [main]
