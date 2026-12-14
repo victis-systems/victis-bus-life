@@ -52,11 +52,74 @@ export async function saveFeed(id, feed) {
 }
 
 export async function listFeeds() {
+  return (await allMetas()).filter((m) => !m.deletedAt);
+}
+
+async function allMetas() {
   const db = await open();
   try {
     const t = db.transaction(['meta'], 'readonly');
     return await req2p(t.objectStore('meta').getAll());
   } finally { db.close(); }
+}
+
+// Delete protection (Derek, 2026-12-08: "Add it to all apps"). A removed
+// timetable is too big for Recently deleted's own storage, so it stays here,
+// marked with the time it was removed (meta.deletedAt), for as long as
+// Recently deleted holds it (30 days, or until "Empty now"). listFeeds()
+// leaves marked ones out. Importing the same timetable again replaces the
+// mark (saveFeed writes a fresh meta).
+export async function listRemovedFeeds() {
+  return (await allMetas()).filter((m) => m.deletedAt);
+}
+
+// Runs fn(metaRecord, metaStore, feedsStore) inside one readwrite transaction.
+async function withMeta(id, fn) {
+  const db = await open();
+  try {
+    return await new Promise((resolve, reject) => {
+      const t = db.transaction(['meta', 'feeds'], 'readwrite');
+      let out;
+      t.oncomplete = () => resolve(out);
+      t.onerror = () => reject(t.error);
+      t.onabort = () => reject(t.error || new Error('aborted'));
+      const meta = t.objectStore('meta');
+      const r = meta.get(id);
+      r.onsuccess = () => { out = fn(r.result || null, meta, t.objectStore('feeds')); };
+    });
+  } finally { db.close(); }
+}
+
+export async function markFeedRemoved(id, at) {
+  const ok = await withMeta(id, (m, meta) => {
+    if (!m) return false;
+    meta.put({ ...m, deletedAt: at });
+    return true;
+  });
+  if (!ok) throw new Error('gone');
+}
+
+// 'back' once it's back, 'live' if it's already here (imported again), 'gone' if it isn't on this device any more.
+export function unmarkFeedRemoved(id, at) {
+  return withMeta(id, (m, meta) => {
+    if (!m) return 'gone';
+    if (!m.deletedAt) return 'live';
+    if (m.deletedAt !== at) return 'gone';
+    const copy = { ...m };
+    delete copy.deletedAt;
+    meta.put(copy);
+    return 'back';
+  });
+}
+
+// Deletes a removed timetable for good, only if it still carries that same mark.
+export function purgeRemovedFeed(id, at) {
+  return withMeta(id, (m, meta, feeds) => {
+    if (!m || !m.deletedAt || m.deletedAt !== at) return false;
+    meta.delete(id);
+    feeds.delete(id);
+    return true;
+  });
 }
 
 export async function loadFeed(id) {

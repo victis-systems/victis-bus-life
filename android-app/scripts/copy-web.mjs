@@ -15,7 +15,7 @@ const repoDir = resolve(appDir, "..");
 const www = join(appDir, "www");
 
 // Everything the page loads. Folders are copied whole.
-const files = ["index.html", "manifest.json", "icon-192.png", "icon-512.png", "icon-maskable-512.png", "catalog.json", "js", "vendor"];
+const files = ["index.html", "manifest.json", "icon-192.png", "icon-512.png", "icon-maskable-512.png", "catalog.json", "js", "vendor", "fonts"]; // fonts/: the bundled Inter (no Google fonts, Derek 2026-12-07)
 
 function fail(msg) {
   console.error("copy-web: " + msg);
