@@ -59,7 +59,7 @@
     .muted { color: var(--muted); }
     .small { font-size: .85rem; }
     .made-by { text-align: center; margin: 0; padding: .4rem 1rem 1rem; font-size: .85rem; }
-    .made-by a { color: var(--muted); display: inline-block; padding: .6rem .25rem; }
+    .made-by a { color: var(--muted); display: inline-block; padding: .75rem .25rem; }
     .btn { display: flex; align-items: center; justify-content: center; gap: .5rem; width: 100%; min-height: 3.1rem; padding: .6rem 1rem; border-radius: 12px; border: 1px solid var(--line); background: var(--panel2); cursor: pointer; font-weight: 600; text-align: center; text-decoration: none; color: var(--text); }
     .btn.primary { background: var(--accent); color: var(--accent-text); border-color: transparent; }
     .btn.danger { color: var(--bad); }
@@ -74,6 +74,7 @@
     .list li:last-child .tap { border-bottom: 0; }
     .tap .grow { flex: 1; min-width: 0; }
     .tap .title { font-weight: 600; display: block; overflow-wrap: anywhere; }
+    .tap .title.two-lines { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
     .tap .meta { display: block; color: var(--muted); font-size: .85rem; overflow-wrap: anywhere; }
     .chev { color: var(--muted); }
     .badge { display: inline-flex; align-items: center; justify-content: center; min-width: 2.4rem; height: 2rem; padding: 0 .45rem; border-radius: 8px; font-weight: 800; font-size: .95rem; background: #3b4b5f; color: #fff; white-space: nowrap; }
@@ -116,7 +117,7 @@
     .progress { height: .7rem; background: var(--panel2); border-radius: 999px; overflow: hidden; margin: .6rem 0; }
     .progress > div { height: 100%; width: 0; background: var(--accent); transition: width .2s; }
     .toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(5rem + env(safe-area-inset-bottom)); background: var(--text); color: var(--bg); padding: .7rem 1rem; border-radius: 12px; z-index: 30; max-width: 92vw; display: flex; gap: .8rem; align-items: center; }
-    .toast button { background: none; border: 0; color: var(--accent); font-weight: 800; cursor: pointer; min-height: 2.2rem; }
+    .toast button { background: none; border: 0; color: var(--accent); font-weight: 800; cursor: pointer; min-height: 2.75rem; }
     .empty { text-align: center; padding: 1.4rem .6rem; color: var(--muted); }
     .big { font-size: 1.25rem; font-weight: 700; margin: 0 0 .4rem; }
     .field { margin: .6rem 0; } .field label { display: block; font-weight: 600; margin-bottom: .3rem; }

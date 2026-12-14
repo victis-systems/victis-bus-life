@@ -73,6 +73,7 @@ function toast(msg, action, onAction) {
   t.setAttribute('role', 'status');
   t.innerHTML = `<span>${esc(msg)}</span>${action ? `<button type="button">${esc(action)}</button>` : ''}`;
   if (action) t.querySelector('button').onclick = () => { t.remove(); onAction(); };
+  t.addEventListener('click', (ev) => { if (!ev.target.closest('button')) t.remove(); });
   document.body.appendChild(t);
   setTimeout(() => t.remove(), action ? 6000 : 3000);
 }
@@ -802,9 +803,11 @@ function catalogResults(q) {
   const cat = state.catalog || [];
   const words = S.fold(q).split(' ').filter(Boolean);
   if (!words.length) return '<p class="note">Bus Life downloads the timetable once, straight from the agency\'s website. After that it works with no signal.</p>';
-  const hits = cat.filter((f) => words.every((w) => f.key.indexOf(w) >= 0)).slice(0, 40);
+  // A city, state, country or agency-name match comes before a timetable that only names the word in a long list of agencies.
+  const near = (f) => { const k = S.fold([f.p.length <= 60 ? f.p : '', f.n, f.m, f.s, countryName(f.c)].filter(Boolean).join(' ')); return words.every((w) => k.indexOf(w) >= 0) ? 0 : 1; };
+  const hits = cat.filter((f) => words.every((w) => f.key.indexOf(w) >= 0)).sort((a, b) => near(a) - near(b)).slice(0, 40);
   if (!hits.length) return `<p class="muted" style="margin-top:.6rem">Nothing found for "${esc(q)}". Try just the city, or the agency's name. You can also paste a download link below.</p>`;
-  return `<ul class="list" style="margin-top:.4rem">${hits.map((f) => `<li><button type="button" class="tap" data-act="pickcat" data-id="${f.id}"><span class="grow"><span class="title">${esc(f.p)}</span><span class="meta">${esc([f.n && f.n !== f.p ? f.n : '', f.m, f.s, countryName(f.c) || f.c].filter(Boolean).join(' · '))}</span></span><span class="chev" aria-hidden="true">›</span></button></li>`).join('')}</ul>`;
+  return `<ul class="list" style="margin-top:.4rem">${hits.map((f) => `<li><button type="button" class="tap" data-act="pickcat" data-id="${f.id}"><span class="grow"><span class="title two-lines">${esc(f.p)}</span><span class="meta">${esc([f.n && f.n !== f.p ? f.n : '', f.m, f.s, countryName(f.c) || f.c].filter(Boolean).join(' · '))}</span></span><span class="chev" aria-hidden="true">›</span></button></li>`).join('')}</ul>`;
 }
 
 function confirmDownload(name, url, id, place) {
@@ -862,7 +865,7 @@ function browserDownloadSheet(job, why) {
 
 function pasteUrlSheet() {
   const sh = openSheet(`<h2>Paste a download link</h2>
-    <div class="field"><label for="gurl">Link to the GTFS .zip file</label><input id="gurl" type="url" inputmode="url" autocomplete="off" placeholder="https://"></div>
+    <div class="field"><label for="gurl">Link to the timetable .zip file</label><input id="gurl" type="url" inputmode="url" autocomplete="off" placeholder="https://"></div>
     <p id="urlerr" class="small" style="color:var(--bad)" hidden></p>
     <button type="button" class="btn primary" data-act="go">Download</button>
     <button type="button" class="btn" data-act="close">Cancel</button>`);
