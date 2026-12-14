@@ -51,11 +51,14 @@ alive() {
 
 # A node is tappable only if it has a real size on screen (the WebView
 # reports things scrolled out of view as [0,0][0,0] or upside down).
-# The bottom tab bar covers the last ~70 px, so other things must sit above it.
+# The bottom tab bar covers the lower part of the screen, so other things must sit above it.
+# The limit was 505 px on a 640 px tall screen; it scales with the real screen, so a tall phone works too.
 LOW_OK=0
+SCREEN_H=$(adb shell wm size 2>/dev/null | tr -d '\r' | sed -n 's/.*x\([0-9]*\)$/\1/p' | tail -1)
+LOW_LIMIT=$(( ${SCREEN_H:-640} * 505 / 640 ))
 on_screen() {
   [ "$3" -gt "$1" ] && [ "$4" -gt "$2" ] && [ "$2" -ge 24 ] || return 1
-  [ "$LOW_OK" = 1 ] || [ $(( ($2 + $4) / 2 )) -lt 505 ]
+  [ "$LOW_OK" = 1 ] || [ $(( ($2 + $4) / 2 )) -lt "$LOW_LIMIT" ]
 }
 scroll_down() { adb shell input swipe 160 450 160 150 400; sleep 2; }
 
