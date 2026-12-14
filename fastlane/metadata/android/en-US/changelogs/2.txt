@@ -1,0 +1,1 @@
+Uses the Inter font, carried inside the app. No Google font names and no Google dependency block in the app.

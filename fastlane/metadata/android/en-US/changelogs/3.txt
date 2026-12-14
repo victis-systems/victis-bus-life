@@ -1,0 +1,2 @@
+New: Report a bug, in More. Your report goes to Victis only when you tap Send.
+The app uses the internet only when you tap Download, update the agency list, or send a bug report.

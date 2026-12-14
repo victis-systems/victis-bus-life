@@ -1,0 +1,2 @@
+New: Delete protection, in More. An optional PIN before anything is deleted, and Recently deleted keeps what you delete for 30 days, on this phone only.
+Search shows the city match first, and long names stay on two lines.
